@@ -22,12 +22,19 @@ MAX_CHARS = 16
 
 
 def main() -> int:
-    word = WORD.strip()
+    raw = WORD
+    if raw != raw.strip():
+        print("entry must not have leading or trailing whitespace", file=sys.stderr)
+        return 1
+    word = raw.strip()
     if not word or len(word) > MAX_CHARS:
         print(f"entry must be 1-{MAX_CHARS} characters, got {len(word)}", file=sys.stderr)
         return 1
     if any(ch.isspace() for ch in word):
-        print("entry must be exactly one word", file=sys.stderr)
+        print("entry must be exactly one word (no spaces, tabs or newlines)", file=sys.stderr)
+        return 1
+    if not word.isalpha():
+        print("entry must contain letters only", file=sys.stderr)
         return 1
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
